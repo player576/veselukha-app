@@ -1,0 +1,157 @@
+!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бот Веселуха 😄</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ff6600, #9b00ff);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        #status {
+            font-size: 1.2em;
+            margin: 20px;
+            text-align: center;
+            min-height: 60px;
+        }
+        #micBtn {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            font-size: 3em;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        #micBtn:active {
+            transform: scale(0.9);
+        }
+        #micBtn.listening {
+            background: #ff4444;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,68,68,0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255,68,68,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,68,68,0); }
+        }
+        #response {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 300px;
+            text-align: center;
+            font-size: 1.1em;
+            min-height: 60px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Бот Веселуха 😄</h1>
+    <div id="status">Нажми кнопку и говори!</div>
+    <button id="micBtn">🎤</button>
+    <div id="response"></div>
+
+    <script>
+        const btn = document.getElementById('micBtn');
+        const status = document.getElementById('status');
+        const response = document.getElementById('response');
+
+        const анекдоты = [
+            "Почему программисты носят очки? Потому что не С#!",
+            "Чебурашка говорит Гене: давай вызовем сантехника! Гена: зачем? Чебурашка: кран высоко и вода в туалете быстро течёт — умываться не успеваю!",
+            "Учительница спрашивает: чего больше всего боятся звери в лесу? Дети хором: МАШУ!",
+            "Не подскажете каким успокоительным пользуется медведь после общения с Машей?"
+        ];
+
+        const предсказания = [
+            "Сегодня тебя ждёт что-то вкусное!",
+            "Звёзды говорят — сегодня отличный день для отдыха!",
+            "Скоро тебя ждёт приятный сюрприз!",
+            "Удача на твоей стороне — используй это!"
+        ];
+
+        const советы = [
+            "Выпей стакан воды — это всегда полезно!",
+            "Улыбнись! Это заразно и бесплатно!",
+            "Сделай 10 приседаний прямо сейчас!",
+            "Позвони кому-нибудь близкому сегодня!"
+        ];
+
+        function говори(текст) {
+            const utterance = new SpeechSynthesisUtterance(текст);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+            response.textContent = текст;
+        }
+
+        function обработай(текст) {
+            текст = текст.toLowerCase();
+            if (текст.includes('анекдот')) {
+                говори(анекдоты[Math.floor(Math.random() * анекдоты.length)]);
+            } else if (текст.includes('предсказание') || текст.includes('предскажи')) {
+                говори(предсказания[Math.floor(Math.random() * предсказания.length)]);
+            } else if (текст.includes('совет')) {
+                говори(советы[Math.floor(Math.random() * советы.length)]);
+            } else if (текст.includes('привет')) {
+                говори('Прииииивееет! Рад тебя слышать!');
+            } else if (текст.includes('как дела')) {
+                говори('Отлично! Я же бот, у меня всегда хорошо!');
+            } else if (текст.includes('пока')) {
+                говори('Пока пока! Не скучай без меня!');
+            } else {
+                говори('Хм, не понял! Попробуй сказать: анекдот, предсказание или совет!');
+            }
+        }
+
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'ru-RU';
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+            btn.classList.add('listening');
+            btn.textContent = '🔴';
+            status.textContent = 'Слушаю тебя...';
+        };
+
+        recognition.onresult = (event) => {
+            const текст = event.results[0][0].transcript;
+            status.textContent = 'Ты сказал: ' + текст;
+            обработай(текст);
+        };
+
+        recognition.onend = () => {
+            btn.classList.remove('listening');
+            btn.textContent = '🎤';
+            status.textContent = 'Нажми кнопку и говори!';
+        };
+
+        recognition.onerror = () => {
+            status.textContent = 'Ошибка микрофона 😅 Попробуй ещё раз!';
+            btn.classList.remove('listening');
+            btn.textContent = '🎤';
+        };
+
+        btn.addEventListener('click', () => {
+            recognition.start();
+        });
+    </script>
+</body>
+</html>
